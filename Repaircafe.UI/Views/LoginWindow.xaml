@@ -1,0 +1,81 @@
+﻿<Window x:Class="Repaircafe.UI.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Anmeldung" Height="520" Width="420"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BackgroundColor}"
+        Foreground="{DynamicResource TextColor}"
+        KeyDown="Window_KeyDown">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Repaircafé-Verwaltung" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="Bitte melden Sie sich an." HorizontalAlignment="Center" Opacity="0.7" Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1">
+            <!-- Roter Hinweis zur Anonymisierung -->
+            <Border x:Name="AnonymisierungHinweisBorder" Background="#33D32F2F" BorderBrush="#D32F2F" BorderThickness="2"
+                    CornerRadius="4" Padding="10" Margin="0,0,0,15" Visibility="Collapsed">
+                <TextBlock x:Name="AnonymisierungHinweisText" 
+                           Text="Achtung! Es gibt Datensätze, die anonymisiert werden müssen. Bitte durch einen Admin durchführen lassen."
+                           Foreground="#D32F2F" FontWeight="Bold" TextWrapping="Wrap"/>
+            </Border>
+
+            <StackPanel x:Name="PanelLogin">
+                <TextBlock Text="Benutzername" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtBenutzername" Height="30" Padding="6,0" VerticalContentAlignment="Center"
+                         Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                         BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                <TextBlock Text="Passwort" Margin="0,15,0,4"/>
+                <PasswordBox x:Name="TxtPasswort" Height="30" Padding="6,0" VerticalContentAlignment="Center"
+                             Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                             BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                <TextBlock x:Name="TxtFehler" Foreground="Red" Margin="0,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+            </StackPanel>
+
+            <StackPanel x:Name="PanelPasswortAendern" Visibility="Collapsed">
+                <TextBlock Text="Sie müssen Ihr Start-Passwort ändern, bevor Sie fortfahren können." 
+                           TextWrapping="Wrap" Margin="0,0,0,15" FontWeight="SemiBold"/>
+
+                <TextBlock Text="Neues Passwort" Margin="0,0,0,4"/>
+                <PasswordBox x:Name="TxtNeuesPasswort" Height="30" Padding="6,0" VerticalContentAlignment="Center"
+                             PasswordChanged="TxtNeuesPasswort_PasswordChanged"
+                             Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                             BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                <TextBlock Text="Passwort wiederholen" Margin="0,12,0,4"/>
+                <PasswordBox x:Name="TxtPasswortWiederholen" Height="30" Padding="6,0" VerticalContentAlignment="Center"
+                             Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                             BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <TextBlock Text="Stärke:" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                    <ProgressBar x:Name="PbStaerke" Width="150" Height="10" Maximum="5" Value="0" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtStaerkeText" Text="–" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock x:Name="TxtRegelFehler" Foreground="Red" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,20,0,0">
+            <Button x:Name="BtnLogin" Content="Anmelden" Width="200" Height="38" HorizontalAlignment="Center"
+                    Background="{DynamicResource PrimaryColor}" Foreground="White" BorderThickness="0" FontWeight="Bold"
+                    IsDefault="True"
+                    Click="BtnLogin_Click"/>
+            <Button Content="Passwort-Regeln anzeigen" Width="200" Height="28" HorizontalAlignment="Center" Margin="0,10,0,0"
+                    Background="Transparent" BorderThickness="0" Foreground="{DynamicResource SecondaryColor}"
+                    Click="BtnRegeln_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

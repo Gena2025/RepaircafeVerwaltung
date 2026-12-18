@@ -1,0 +1,801 @@
+﻿<Window x:Class="Repaircafe.UI.Views.EinstellungenWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Repaircafe.UI.ViewModels"
+        mc:Ignorable="d"
+        Title="Einstellungen"
+        Height="800" Width="1050"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackgroundColor}"
+        Foreground="{DynamicResource TextColor}"
+        FontSize="{DynamicResource BaseFontSize}">
+
+    <Window.Resources>
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PanelColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Margin" Value="1,1,-1,-1"/>
+                                <Setter TargetName="border" Property="Background" Value="#DDDDDD"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="15,12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="border" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#22000000"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#33F07C0E"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Linke Navigation -->
+        <Border Grid.Row="0" Grid.Column="0"
+                Background="{DynamicResource PanelColor}"
+                BorderBrush="{DynamicResource InputBorderColor}"
+                BorderThickness="0,0,1,0">
+            <StackPanel Margin="0,20,0,0">
+                <TextBlock Text="Einstellungen"
+                           FontWeight="Bold"
+                           FontSize="18"
+                           Margin="20,0,16,20"
+                           Foreground="{DynamicResource TextColor}"/>
+                <ListBox x:Name="NavListBox"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         SelectionChanged="NavListBox_SelectionChanged">
+                    <ListBoxItem Tag="Darstellung">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE771;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Darstellung" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="Stammdaten">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Stammdaten" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="Aktive">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Aktive" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="Drucken">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE749;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Drucken" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="Benutzer">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Benutzer" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="Backup">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Backup" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="Sync">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="DB-Sync" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="ImportExport">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B5;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Import/Export" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <!-- NEU: Anonymisierung -->
+                    <ListBoxItem Tag="Anonymisierung">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Anonymisierung" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="Info">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" Width="30" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Text="Info" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <!-- Rechter Inhalt -->
+        <ScrollViewer Grid.Row="0" Grid.Column="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="ContentGrid" Margin="30,20,30,20">
+
+                <!-- ============ DARSTELLUNG ============ -->
+                <StackPanel x:Name="PanelDarstellung" Visibility="Collapsed">
+                    <TextBlock Text="Farben" FontWeight="Bold" FontSize="18" Margin="0,0,0,16"/>
+
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="280"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Primärfarbe" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox   Grid.Row="0" Grid.Column="1" x:Name="TxtPrimary" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                                   BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <Button    Grid.Row="0" Grid.Column="2" Content="▼" Width="35" Height="30" Margin="8,8,0,8" Tag="Primary" Click="FarbAuswahl_Click"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Sekundärfarbe" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox   Grid.Row="1" Grid.Column="1" x:Name="TxtSecondary" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                                   BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <Button    Grid.Row="1" Grid.Column="2" Content="▼" Width="35" Height="30" Margin="8,8,0,8" Tag="Secondary" Click="FarbAuswahl_Click"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Neutralfarbe" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox   Grid.Row="2" Grid.Column="1" x:Name="TxtNeutral" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                                   BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <Button    Grid.Row="2" Grid.Column="2" Content="▼" Width="35" Height="30" Margin="8,8,0,8" Tag="Neutral" Click="FarbAuswahl_Click"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Gefahrenfarbe" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox   Grid.Row="3" Grid.Column="1" x:Name="TxtDanger" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                                   BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <Button    Grid.Row="3" Grid.Column="2" Content="▼" Width="35" Height="30" Margin="8,8,0,8" Tag="Danger" Click="FarbAuswahl_Click"/>
+                    </Grid>
+
+                    <Button Content="Standardfarben wiederherstellen" Width="250" Height="34" HorizontalAlignment="Left"
+                            Margin="0,0,0,30" Click="FarbenZuruecksetzen_Click"/>
+
+                    <TextBlock Text="Modus" FontWeight="Bold" FontSize="18" Margin="0,0,0,12"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                        <RadioButton x:Name="RbSystem" Content="System" Tag="System" GroupName="Modus" Margin="0,0,20,0" Checked="Modus_Checked"
+                                     Foreground="{DynamicResource TextColor}"/>
+                        <RadioButton x:Name="RbHell" Content="Hell" Tag="Hell" GroupName="Modus" Margin="0,0,20,0" Checked="Modus_Checked"
+                                     Foreground="{DynamicResource TextColor}"/>
+                        <RadioButton x:Name="RbDunkel" Content="Dunkel" Tag="Dunkel" GroupName="Modus" Checked="Modus_Checked"
+                                     Foreground="{DynamicResource TextColor}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Schriftgröße" FontWeight="Bold" FontSize="18" Margin="0,0,0,12"/>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="RbKlein" Content="Klein" Tag="Klein" GroupName="Schriftgroesse" Margin="0,0,20,0" Checked="Schriftgroesse_Checked"
+                                     Foreground="{DynamicResource TextColor}"/>
+                        <RadioButton x:Name="RbMittel" Content="Mittel" Tag="Mittel" GroupName="Schriftgroesse" Margin="0,0,20,0" Checked="Schriftgroesse_Checked"
+                                     Foreground="{DynamicResource TextColor}"/>
+                        <RadioButton x:Name="RbGross" Content="Groß" Tag="Groß" GroupName="Schriftgroesse" Checked="Schriftgroesse_Checked"
+                                     Foreground="{DynamicResource TextColor}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ============ STAMMDATEN ============ -->
+                <StackPanel x:Name="PanelStammdaten" Visibility="Collapsed">
+                    <TextBlock Text="Stationsdaten" FontWeight="Bold" FontSize="18" Margin="0,0,0,16"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Stationsname" VerticalAlignment="Center" Margin="0,8,10,8"/>
+                        <TextBox   Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtStationsname" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Anschrift" VerticalAlignment="Top" Margin="0,10,10,8"/>
+                        <TextBox   Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtAnschrift" Margin="0,8" Padding="6,4" MinHeight="46"
+                                   AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Ausstellungsort" VerticalAlignment="Center" Margin="0,8,10,8"/>
+                        <TextBox   Grid.Row="2" Grid.Column="1" x:Name="TxtAusstellungsort" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="Telefon" VerticalAlignment="Center" Margin="20,8,10,8"/>
+                        <TextBox   Grid.Row="2" Grid.Column="3" x:Name="TxtTelefon" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Webseite" VerticalAlignment="Center" Margin="0,8,10,8"/>
+                        <TextBox   Grid.Row="3" Grid.Column="1" x:Name="TxtWebseite" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="E-Mail" VerticalAlignment="Center" Margin="20,8,10,8"/>
+                        <TextBox   Grid.Row="3" Grid.Column="3" x:Name="TxtEmail" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Öffnungszeiten" VerticalAlignment="Top" Margin="0,10,10,8"/>
+                        <TextBox   Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtOeffnungszeiten" Margin="0,8" Padding="6,4" MinHeight="46"
+                                   AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Logo-Pfad" VerticalAlignment="Center" Margin="0,8,10,8"/>
+                        <Grid Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtLogoPfad" Grid.Column="0" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                     Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                            <Button Grid.Column="1" Content="…" Width="35" Height="30" Margin="8,0,0,0" Click="LogoWaehlen_Click"/>
+                        </Grid>
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="ID-Präfix" VerticalAlignment="Center" Margin="0,8,10,8"/>
+                        <TextBox   Grid.Row="6" Grid.Column="1" x:Name="TxtIdPraefix" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <TextBlock Grid.Row="6" Grid.Column="2" Text="Währung" VerticalAlignment="Center" Margin="20,8,10,8"/>
+                        <ComboBox  Grid.Row="6" Grid.Column="3" x:Name="CmbWaehrung" Margin="0,8" MinHeight="30" VerticalContentAlignment="Center">
+                            <ComboBoxItem Content="EUR" Tag="EUR"/>
+                            <ComboBoxItem Content="USD" Tag="USD"/>
+                            <ComboBoxItem Content="CHF" Tag="CHF"/>
+                            <ComboBoxItem Content="GBP" Tag="GBP"/>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Verbrauchsmaterial (€)" VerticalAlignment="Center" Margin="0,8,10,8"/>
+                        <TextBox   Grid.Row="7" Grid.Column="1" x:Name="TxtVerbrauchsmaterialien" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <StackPanel Grid.Row="7" Grid.Column="2" VerticalAlignment="Center" Margin="20,8,10,8">
+                            <TextBlock Text="Alarm-Schwelle" />
+                            <TextBlock Text="(Wochen)" FontSize="11" Opacity="0.7"/>
+                        </StackPanel>
+                        <TextBox   Grid.Row="7" Grid.Column="3" x:Name="TxtAlarmSchwelle" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                   Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Haftungs-PDF" VerticalAlignment="Top" Margin="0,10,10,8"/>
+                        <StackPanel Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TxtHaftungsPdf" Grid.Column="0" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                         Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                                <Button Grid.Column="1" Content="…" Width="35" Height="30" Margin="8,0,0,0" Click="HaftungsPdfWaehlen_Click"/>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <CheckBox x:Name="ChkHaftungBegrenzung" Content="Haftungsbegrenzung ist notwendig" 
+                                          VerticalAlignment="Center" Margin="0,0,20,0"
+                                          Foreground="{DynamicResource TextColor}"/>
+                                <TextBlock x:Name="TxtHaftungsPdfStatus" Text="Noch keine Datei ausgewählt." 
+                                           VerticalAlignment="Center" FontSize="12"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ============ AKTIVE ============ -->
+                <StackPanel x:Name="PanelAktive" Visibility="Collapsed">
+                    <TextBlock Text="Aktive (Bearbeiter)" FontWeight="Bold" FontSize="22" Margin="0,0,0,8"/>
+                    <Border Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Nur Vorname oder Kürzel. Max. 30 Zeichen. Wird als Dropdown in der Eingabemaske angeboten." 
+                               Margin="0,0,0,15" Foreground="{DynamicResource TextColor}"/>
+
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtNeuerAktiver" Grid.Column="0" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <Button Grid.Column="1" Content="+ Neuer Aktiver" Width="150" Height="30" Margin="8,0,0,0" Click="AktiverHinzufuegen_Click"
+                                Background="{DynamicResource PrimaryColor}" Foreground="White" BorderBrush="{DynamicResource PrimaryColor}" FontWeight="Bold"/>
+                    </Grid>
+
+                    <DataGrid x:Name="DgAktive" AutoGenerateColumns="False" CanUserAddRows="False"
+                              Height="400" HeadersVisibility="Column" RowHeight="40"
+                              Background="Transparent" Foreground="{DynamicResource TextColor}"
+                              RowBackground="Transparent" AlternatingRowBackground="Transparent"
+                              BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource InputBorderColor}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ANZEIGENAME" Binding="{Binding AnzeigeName}" Width="200">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="Margin" Value="10,0,0,0"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridCheckBoxColumn Header="AKTIV" Binding="{Binding Aktiv}" Width="80" IsReadOnly="True">
+                                <DataGridCheckBoxColumn.ElementStyle>
+                                    <Style TargetType="CheckBox">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="IsHitTestVisible" Value="False"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="CheckBox">
+                                                    <TextBlock x:Name="txt" Text="" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsChecked" Value="True">
+                                                            <Setter TargetName="txt" Property="Text" Value="&#xE73E;"/>
+                                                            <Setter TargetName="txt" Property="Foreground" Value="#4CAF50"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsChecked" Value="False">
+                                                            <Setter TargetName="txt" Property="Text" Value="&#xE711;"/>
+                                                            <Setter TargetName="txt" Property="Foreground" Value="#F44336"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </DataGridCheckBoxColumn.ElementStyle>
+                            </DataGridCheckBoxColumn>
+                            <DataGridTemplateColumn Header="AKTIONEN" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <Button Content="Bearbeiten" Margin="0,0,8,0" Padding="12,6" 
+                                                    Background="{DynamicResource NeutralColor}" Foreground="White" BorderThickness="0" 
+                                                    Click="AktiverBearbeiten_Click" Tag="{Binding}"/>
+
+                                            <Button Content="{Binding Aktiv, Converter={StaticResource BoolToAktivButtonTextConverter}}" 
+                                                    Width="110" Padding="12,6" BorderThickness="0" Margin="0,0,8,0"
+                                                    Click="AktiverToggleStatus_Click" Tag="{Binding}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Background" Value="{DynamicResource NeutralColor}"/>
+                                                        <Setter Property="Foreground" Value="White"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Aktiv}" Value="False">
+                                                                <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+
+                                            <Button Content="Löschen" Padding="12,6" 
+                                                    Background="#E57373" Foreground="White" BorderThickness="0"
+                                                    Click="AktiverLoeschen_Click" Tag="{Binding}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+
+                <!-- ============ DRUCKEN ============ -->
+                <StackPanel x:Name="PanelDrucken" Visibility="Collapsed">
+                    <TextBlock Text="Druckeinstellungen" FontWeight="Bold" FontSize="18" Margin="0,0,0,16"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Standarddrucker" VerticalAlignment="Center" Margin="0,8"/>
+                        <ComboBox  Grid.Row="0" Grid.Column="1" x:Name="CmbStandardDrucker" Margin="0,8" Height="30" VerticalContentAlignment="Center"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Etikettendrucker" VerticalAlignment="Center" Margin="0,8"/>
+                        <ComboBox  Grid.Row="1" Grid.Column="1" x:Name="CmbEtikettendrucker" Margin="0,8" Height="30" VerticalContentAlignment="Center"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Etiketten-Modus" VerticalAlignment="Center" Margin="0,8"/>
+                        <ComboBox  Grid.Row="2" Grid.Column="1" x:Name="CmbEtikettenModus" Margin="0,8" Height="30" VerticalContentAlignment="Center" Width="200" HorizontalAlignment="Left">
+                            <ComboBoxItem Content="A4 (3 auf einem Blatt)" Tag="A4"/>
+                            <ComboBoxItem Content="A7 (einzeln)" Tag="A7"/>
+                            <ComboBoxItem Content="A8 (einzeln)" Tag="A8"/>
+                        </ComboBox>
+
+                        <CheckBox Grid.Row="3" Grid.Column="1" x:Name="ChkSchneidelinien" Content="Schneidelinien mitdrucken" Margin="0,16,0,8"
+                                  Foreground="{DynamicResource TextColor}"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ============ BACKUP ============ -->
+                <StackPanel x:Name="PanelBackup" Visibility="Collapsed">
+                    <TextBlock Text="Backup &amp; Wiederherstellung" FontWeight="Bold" FontSize="18" Margin="0,0,0,16"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Backup-Ziel" VerticalAlignment="Center" Margin="0,8"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbBackupZiel" Margin="0,8" Height="30" VerticalContentAlignment="Center">
+                            <ComboBoxItem Content="NAS (Netzwerk)" Tag="NAS"/>
+                            <ComboBoxItem Content="Lokales Laufwerk" Tag="Lokal"/>
+                        </ComboBox>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Backup-Pfad" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtBackupPfad" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <Button Grid.Row="1" Grid.Column="2" Content="Ordner wählen..." Width="120" Height="30" Margin="8,8,0,8" Click="BackupPfadWaehlen_Click"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Aufbewahrung (Tage)" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" x:Name="TxtBackupAufbewahrung" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center" Width="100" HorizontalAlignment="Left"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="NAS Benutzername" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtBackupBenutzer" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="NAS Passwort" VerticalAlignment="Center" Margin="0,8"/>
+                        <PasswordBox Grid.Row="4" Grid.Column="1" x:Name="TxtBackupPasswort" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                     Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <CheckBox Grid.Row="5" Grid.Column="1" x:Name="ChkBackupBeimBeenden" 
+                                  Content="Automatisches Backup beim Beenden des Programms erstellen" 
+                                  Margin="0,16,0,8" Foreground="{DynamicResource TextColor}"/>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,20,0,15"/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Backup" Width="160" Margin="0,0,10,0" Style="{StaticResource ActionButtonStyle}" 
+                                Background="{DynamicResource PrimaryColor}" Foreground="White" BorderBrush="{DynamicResource PrimaryColor}" 
+                                Click="BackupErstellen_Click"/>
+
+                        <Button Content="Restore" Width="160" Margin="0,0,10,0" Style="{StaticResource ActionButtonStyle}" 
+                                Background="{DynamicResource NeutralColor}" Foreground="White" BorderBrush="{DynamicResource NeutralColor}" 
+                                Click="BackupWiederherstellen_Click"/>
+
+                        <Button Content="Ordner öffnen" Width="160" Style="{StaticResource ActionButtonStyle}" 
+                                Click="BackupOrdnerOeffnen_Click"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ============ SYNC ============ -->
+                <StackPanel x:Name="PanelSync" Visibility="Collapsed">
+                    <TextBlock Text="DB-Sync (Strato Online-Statusabfrage)" FontWeight="Bold" FontSize="18" Margin="0,0,0,8"/>
+                    <Border Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Überträgt anonyme Auftragsdaten (ID, Status, Gerät) an den Strato-Server, damit Besucher den Status online abfragen können. Es werden keine personenbezogenen Daten übertragen." 
+                               TextWrapping="Wrap" Margin="0,0,0,20" Opacity="0.8" Foreground="{DynamicResource TextColor}"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <CheckBox Grid.Row="0" Grid.Column="1" x:Name="ChkSyncAktiviert" 
+                                  Content="Strato-Sync aktivieren" 
+                                  Margin="0,0,0,15" Foreground="{DynamicResource TextColor}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="REST-Endpunkt" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtRestEndpunkt" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="API-Token (Bearer)" VerticalAlignment="Center" Margin="0,8"/>
+                        <PasswordBox Grid.Row="2" Grid.Column="1" x:Name="TxtSyncPasswort" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center"
+                                     Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Sync-Intervall (Sekunden)" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtSyncIntervall" Margin="0,8" Padding="6,0" MinHeight="30" VerticalContentAlignment="Center" Width="100" HorizontalAlignment="Left"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}" BorderBrush="{DynamicResource InputBorderColor}"/>
+
+                        <Button Grid.Row="4" Grid.Column="1" x:Name="BtnSyncTest" Content="Verbindung testen" Width="180" Height="34" HorizontalAlignment="Left"
+                                Margin="0,10,0,0" Click="SyncTest_Click"
+                                Background="{DynamicResource NeutralColor}" Foreground="White" BorderBrush="{DynamicResource NeutralColor}" FontWeight="Bold"/>
+
+                        <TextBlock Grid.Row="5" Grid.Column="1" x:Name="TxtSyncStatus" Text="Bereit." Margin="0,10,0,0" FontStyle="Italic" Opacity="0.8"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ============ BENUTZER ============ -->
+                <StackPanel x:Name="PanelBenutzer" Visibility="Collapsed">
+                    <TextBlock Text="Benutzerverwaltung" FontWeight="Bold" FontSize="22" Margin="0,0,0,8"/>
+                    <Border Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,0,0,20"/>
+                    <TextBlock Text="Max. 3 Admins, max. 7 normale Benutzer. Neue Benutzer erhalten das Start-Passwort 'start'." 
+                               Margin="0,0,0,15" Opacity="0.8"/>
+
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtNeuerBenutzer" Grid.Column="0" Height="30" Padding="6,0" VerticalContentAlignment="Center"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                                 BorderBrush="{DynamicResource InputBorderColor}"/>
+                        <ComboBox x:Name="CmbNeueRolle" Grid.Column="1" Height="30" Margin="8,0" VerticalContentAlignment="Center">
+                            <ComboBoxItem Content="Bediener" Tag="Bediener"/>
+                            <ComboBoxItem Content="Admin" Tag="Admin"/>
+                        </ComboBox>
+                        <Button Grid.Column="2" Content="+ Neuer Benutzer" Width="150" Height="30" Click="BenutzerHinzufuegen_Click"
+                                Background="{DynamicResource PrimaryColor}" Foreground="White" BorderBrush="{DynamicResource PrimaryColor}" FontWeight="Bold"/>
+                    </Grid>
+
+                    <DataGrid x:Name="DgBenutzer" AutoGenerateColumns="False" CanUserAddRows="False" Height="400"
+                              HeadersVisibility="Column" RowHeight="40" Background="Transparent"
+                              BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource InputBorderColor}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="BENUTZERNAME" Binding="{Binding Benutzername}" Width="*"/>
+                            <DataGridTextColumn Header="ROLLE" Binding="{Binding Rolle}" Width="100"/>
+                            <DataGridTextColumn Header="PW ÄNDERN" Binding="{Binding MussPasswortAendern}" Width="100"/>
+                            <DataGridTemplateColumn Header="AKTIONEN" Width="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="Löschen" Margin="2" Padding="8,4"
+                                                    Background="#E57373" Foreground="White" BorderThickness="0"
+                                                    Click="BenutzerLoeschen_Click" Tag="{Binding}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+
+                <!-- ============ IMPORT / EXPORT ============ -->
+                <StackPanel x:Name="PanelImportExport" Visibility="Collapsed">
+                    <TextBlock Text="Import / Export" FontWeight="Bold" FontSize="18" Margin="0,0,0,16"/>
+
+                    <GroupBox Header="Excel-Import (nur Admin)" Foreground="{DynamicResource TextColor}" 
+                              BorderBrush="{DynamicResource InputBorderColor}" Margin="0,0,0,20" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Importiert Besucherdaten aus einer Excel-Datei (.xlsx) in die Datenbank." 
+                                       TextWrapping="Wrap" Margin="0,0,0,10" Opacity="0.8"/>
+                            <Button Content="Excel-Datei importieren..." Width="200" HorizontalAlignment="Left"
+                                    Click="ExcelImport_Click" Padding="10,5"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Export (nur Admin)" Foreground="{DynamicResource TextColor}" 
+                              BorderBrush="{DynamicResource InputBorderColor}" Margin="0,0,0,20" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Exportiert Auftragsdaten in eine Datei. Wählen Sie die Variante und das Format." 
+                                       TextWrapping="Wrap" Margin="0,0,0,10" Opacity="0.8"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <RadioButton x:Name="RbExportStatistik" Content="für Statistik" GroupName="ExportVariante" 
+                                             Margin="0,0,20,0" IsChecked="True" Foreground="{DynamicResource TextColor}"/>
+                                <RadioButton x:Name="RbExportErsatzDb" Content="als Ersatz-DB" GroupName="ExportVariante" 
+                                             Foreground="{DynamicResource TextColor}"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Format:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <ComboBox x:Name="CmbExportFormat" Width="120" Height="30" VerticalContentAlignment="Center">
+                                    <ComboBoxItem Content="CSV" Tag="Csv" IsSelected="True"/>
+                                    <ComboBoxItem Content="XLSX" Tag="Xlsx"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Zielordner:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBox x:Name="TxtExportOrdner" Width="350" Height="30" Padding="6,0" VerticalContentAlignment="Center"
+                                         Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                                         BorderBrush="{DynamicResource InputBorderColor}"/>
+                                <Button Content="…" Width="35" Height="30" Margin="8,0,0,0" Click="ExportOrdnerWaehlen_Click"/>
+                            </StackPanel>
+
+                            <Button Content="Exportieren..." Width="200" HorizontalAlignment="Left"
+                                    Margin="0,15,0,0" Click="Exportieren_Click" Padding="10,5"/>
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+
+                <!-- ============ ANONYMISIERUNG ============ -->
+                <StackPanel x:Name="PanelAnonymisierung" Visibility="Collapsed">
+                    <TextBlock Text="Anonymisierung (DSGVO)" FontWeight="Bold" FontSize="18" Margin="0,0,0,8"/>
+                    <Border Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Aus Datenschutzgründen (DSGVO) müssen personenbezogene Daten nach einer bestimmten Frist gelöscht werden. Die App löscht Datensätze, die abgeholt oder storniert und älter als die eingestellte Frist sind." 
+                               TextWrapping="Wrap" Margin="0,0,0,15" Opacity="0.8" Foreground="{DynamicResource TextColor}"/>
+
+                    <TextBlock Text="Gelöscht werden: Name, Vorname, Adresse, Telefon, E-Mail, Mängelbeschreibung und alle zugehörigen Daten. Der gesamte Datensatz wird entfernt." 
+                               TextWrapping="Wrap" Margin="0,0,0,20" Opacity="0.8" Foreground="{DynamicResource TextColor}"/>
+
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Frist (Monate)" VerticalAlignment="Center" Margin="0,8"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtAnonymisierungMonate" Width="100" Height="30" Padding="6,0"
+                                 HorizontalAlignment="Left" VerticalContentAlignment="Center"
+                                 Background="{DynamicResource InputBackgroundColor}" Foreground="{DynamicResource InputTextColor}"
+                                 BorderBrush="{DynamicResource InputBorderColor}"/>
+                    </Grid>
+
+                    <TextBlock x:Name="TxtAnonymisierungStatistik" Text="Prüfe..." FontWeight="SemiBold" Margin="0,0,0,15"/>
+
+                    <Button x:Name="BtnAnonymisieren" Content="Jetzt anonymisieren..." Width="220" Height="40" HorizontalAlignment="Left"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="{DynamicResource DangerColor}" Foreground="White" BorderBrush="{DynamicResource DangerColor}"
+                            Click="Anonymisieren_Click" IsEnabled="False"/>
+                </StackPanel>
+
+                <!-- ============ INFO ============ -->
+                <StackPanel x:Name="PanelInfo" Visibility="Collapsed">
+                    <TextBlock Text="Info" FontWeight="Bold" FontSize="18" Margin="0,0,0,16"/>
+
+                    <!-- Programm -->
+                    <GroupBox Header="Programm" Foreground="{DynamicResource TextColor}"
+                              BorderBrush="{DynamicResource InputBorderColor}" Margin="0,0,0,16" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Repaircafé-Verwaltung" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBlock x:Name="TxtVersion" Text="Version: –" Margin="0,0,0,2"/>
+                            <TextBlock Text="Lizenz: MIT (Open Source)" Margin="0,0,0,2"/>
+                            <TextBlock Text=".NET 11 / WPF" Margin="0,0,0,2"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Spendenaufruf (nach oben verschoben, damit ohne Scrollen sichtbar) -->
+                    <GroupBox Header="Unterstützen Sie die Stiftung „Leben in der Hohen Börde“" Foreground="{DynamicResource TextColor}"
+                              BorderBrush="{DynamicResource InputBorderColor}" Margin="0,0,0,16" Padding="10">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" LineHeight="20">
+                                Die Stiftung fördert ehrenamtliche Initiativen in unserer Gemeinde – darunter auch
+                                das Repair- und Nähcafé. Mit Ihrer Spende helfen Sie, diese Arbeit langfristig zu sichern.
+                                Die Stiftung ist gemeinnützig; Spenden sind steuerlich absetzbar.
+                            </TextBlock>
+                            <TextBlock Text="IBAN: DE61 8105 5000 0501 0257 66" FontWeight="SemiBold"/>
+                            <TextBlock Text="BIC:  NOLADE21HDL"/>
+                            <TextBlock Text="Verwendungszweck: „Spende Repaircafé“"/>
+                            <TextBlock Margin="0,10,0,0">
+                                <Hyperlink NavigateUri="https://www.wecanhelp.de/donation.php?org_id=439167002"
+                                           RequestNavigate="Hyperlink_RequestNavigate">
+                                    Jetzt online spenden über WeCanHelp
+                                </Hyperlink>
+                            </TextBlock>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- Danksagung -->
+                    <GroupBox Header="Danksagung" Foreground="{DynamicResource TextColor}"
+                              BorderBrush="{DynamicResource InputBorderColor}" Margin="0,0,0,16" Padding="10">
+                        <TextBlock TextWrapping="Wrap" LineHeight="20">
+                            Ein herzlicher Dank gilt allen ehrenamtlichen Mitarbeiterinnen und Mitarbeitern
+                            des Repaircafés Hohe Börde. Besonderer Dank an die Stiftung „Leben in der Hohen Börde“
+                            für die Unterstützung des Repair- und Nähcafés und vieler weiterer Initiativen.
+                        </TextBlock>
+                    </GroupBox>
+
+                    <!-- Open-Source-Module (nach unten verschoben, mit MaxHeight) -->
+                    <GroupBox Header="Verwendete Open-Source-Module" Foreground="{DynamicResource TextColor}"
+                              BorderBrush="{DynamicResource InputBorderColor}" Margin="0,0,0,16" Padding="10">
+                        <DataGrid x:Name="DgLizenzen" AutoGenerateColumns="False" CanUserAddRows="False"
+                                  MaxHeight="200"
+                                  HeadersVisibility="Column" Background="Transparent"
+                                  BorderThickness="0" GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{DynamicResource InputBorderColor}"
+                                  Foreground="{DynamicResource TextColor}" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Modul" Binding="{Binding Name}" Width="180"/>
+                                <DataGridTextColumn Header="Zweck" Binding="{Binding Zweck}" Width="*"/>
+                                <DataGridTextColumn Header="Lizenz" Binding="{Binding Lizenz}" Width="140"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </GroupBox>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Fußzeile -->
+        <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                Background="{DynamicResource PanelColor}"
+                BorderBrush="{DynamicResource InputBorderColor}"
+                BorderThickness="0,1,0,0"
+                Padding="16,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" VerticalAlignment="Center" Opacity="0.7"/>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="Speichern" Width="130" Margin="0,0,10,0" Style="{StaticResource ActionButtonStyle}"
+                            Background="{DynamicResource PrimaryColor}" Foreground="White" BorderBrush="{DynamicResource PrimaryColor}"
+                            Click="Speichern_Click"/>
+
+                    <Button Content="Abbrechen" Width="130" Margin="0,0,10,0" Style="{StaticResource ActionButtonStyle}"
+                            Background="{DynamicResource NeutralColor}" Foreground="White" BorderBrush="{DynamicResource NeutralColor}"
+                            Click="Abbrechen_Click"/>
+
+                    <Button Content="Schließen" Width="130" Style="{StaticResource ActionButtonStyle}"
+                            Click="Schliessen_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

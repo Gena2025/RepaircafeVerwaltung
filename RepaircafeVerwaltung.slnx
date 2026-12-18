@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="Repaircafe.Core/Repaircafe.Core.csproj" Id="4b5509d4-757c-4c10-b6ae-4311c0fdebf5" />
+    <Project Path="Repaircafe.Data/Repaircafe.Data.csproj" Id="5106103d-0b89-4050-8755-accd02bda72b" />
+    <Project Path="Repaircafe.Print/Repaircafe.Print.csproj" Id="2f97b590-06d4-4522-b63a-d48d7c148454" />
+    <Project Path="Repaircafe.Sync/Repaircafe.Sync.csproj" Id="0a561d01-c8e9-45f8-a098-6c2900500a47" />
+    <Project Path="Repaircafe.Tests/Repaircafe.Tests.csproj" Id="3ceadd14-b596-4151-ac96-61cfb7bac257" />
+    <Project Path="Repaircafe.UI/Repaircafe.UI.csproj" Id="fd0a31cc-1cf4-418c-97e7-4f007fe34bfe" />
+  </Folder>
+</Solution>

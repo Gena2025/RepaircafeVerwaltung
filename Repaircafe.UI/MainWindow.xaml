@@ -1,0 +1,187 @@
+﻿<Window x:Class="Repaircafe.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Repaircafe.UI.Views"
+        Title="Repaircafé Verwaltung" Height="850" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="{DynamicResource BackgroundColor}">
+
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SpeichernCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NeuerAuftragCommand}" />
+        <KeyBinding Key="P" Modifiers="Control" Command="{Binding AlleDruckenCommand}" />
+
+        <KeyBinding Key="F1" Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=HilfeCommand}" />
+        <KeyBinding Key="L" Modifiers="Control" Command="{Binding RelativeSource={RelativeSource AncestorType=Window}, Path=ToggleAnsichtCommand}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="75"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- KOPFZEILE -->
+        <Border Grid.Row="0" Background="{DynamicResource SecondaryColor}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="White" CornerRadius="6" Margin="8,4,0,4" VerticalAlignment="Center" Padding="6,4">
+                    <Grid>
+                        <TextBlock x:Name="LogoPlaceholder" Text="R" FontSize="28" FontWeight="Bold" 
+                                   Foreground="{DynamicResource PrimaryColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Image x:Name="LogoImage" Stretch="Uniform" MaxHeight="55" HorizontalAlignment="Left"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock x:Name="StationsNameText" Grid.Column="1" FontSize="22" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" Margin="20,0,0,0"/>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
+                    <Button Content="?" Width="45" Height="45" Margin="5,0" Background="#33FFFFFF" Foreground="White" BorderThickness="0" FontSize="20" Click="Hilfe_Click"/>
+
+                    <!-- Zahnrad aus der Segoe MDL2 Assets Schrift -->
+                    <Button Width="45" Height="45" Margin="5,0" Background="#33FFFFFF" Foreground="White" BorderThickness="0" Click="Einstellungen_Click">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="22" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Button>
+
+                    <!-- Benutzer-Kreis (Google-Style) -->
+                    <Border x:Name="BenutzerKreis" Width="40" Height="40" CornerRadius="20" Margin="15,0,0,0"
+                            VerticalAlignment="Center" Background="#4CAF50">
+                        <TextBlock x:Name="BenutzerInitial" Text="?" FontSize="18" FontWeight="Bold"
+                                   Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- INHALT (Maske + Filter + Liste) -->
+        <Grid Grid.Row="1" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition x:Name="RowErfassen" Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <views:ErfassenView x:Name="ErfassenViewControl" Grid.Row="0" />
+
+            <!-- FILTERLEISTE -->
+            <Border x:Name="FilterBar" Grid.Row="1" Background="{DynamicResource PanelColor}" CornerRadius="8" BorderBrush="{DynamicResource NeutralColor}" BorderThickness="1" Padding="10" Margin="0,10,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 1. Filter-Buttons -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Abgegeben" Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                            <Button.Background>
+                                <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
+                                    <Binding Path="AktiverFilter"/>
+                                    <Binding Source="Abgegeben"/>
+                                </MultiBinding>
+                            </Button.Background>
+                            <TextBlock Foreground="{DynamicResource TextColor}">
+                                <Run Text="Abgegeben ("/><Run Text="{Binding AnzahlAbgegeben, Mode=OneWay}"/><Run Text=")"/>
+                            </TextBlock>
+                        </Button>
+
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Ersatzteil" Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                            <Button.Background>
+                                <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
+                                    <Binding Path="AktiverFilter"/>
+                                    <Binding Source="Ersatzteil"/>
+                                </MultiBinding>
+                            </Button.Background>
+                            <TextBlock Foreground="{DynamicResource TextColor}">
+                                <Run Text="Ersatzteil ("/><Run Text="{Binding AnzahlErsatzteil, Mode=OneWay}"/><Run Text=")"/>
+                            </TextBlock>
+                        </Button>
+
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="In Arbeit" Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                            <Button.Background>
+                                <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
+                                    <Binding Path="AktiverFilter"/>
+                                    <Binding Source="In Arbeit"/>
+                                </MultiBinding>
+                            </Button.Background>
+                            <TextBlock Foreground="{DynamicResource TextColor}">
+                                <Run Text="In Arbeit ("/><Run Text="{Binding AnzahlInArbeit, Mode=OneWay}"/><Run Text=")"/>
+                            </TextBlock>
+                        </Button>
+
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Nicht rep." Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                            <Button.Background>
+                                <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
+                                    <Binding Path="AktiverFilter"/>
+                                    <Binding Source="Nicht rep."/>
+                                </MultiBinding>
+                            </Button.Background>
+                            <TextBlock Foreground="{DynamicResource TextColor}">
+                                <Run Text="Nicht rep. ("/><Run Text="{Binding AnzahlNichtRep, Mode=OneWay}"/><Run Text=")"/>
+                            </TextBlock>
+                        </Button>
+
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Alle" Padding="10,5" BorderThickness="0">
+                            <Button.Background>
+                                <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
+                                    <Binding Path="AktiverFilter"/>
+                                    <Binding Source="Alle"/>
+                                </MultiBinding>
+                            </Button.Background>
+                            <TextBlock Foreground="{DynamicResource TextColor}">
+                                <Run Text="Alle ("/><Run Text="{Binding AnzahlAlle, Mode=OneWay}"/><Run Text=")"/>
+                            </TextBlock>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- 2. Suchfeld -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="20,0,0,0">
+                        <TextBlock Text="Suche:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox Width="250" VerticalContentAlignment="Center" 
+                                 Text="{Binding Suchtext, UpdateSourceTrigger=PropertyChanged}" 
+                                 Padding="5,0"/>
+                    </StackPanel>
+
+                    <!-- 3. Vergrößern-Button -->
+                    <Button Grid.Column="2" x:Name="BtnToggleAnsicht" Content="⛶ Liste vergrößern" 
+                            Click="ToggleAnsicht_Click" 
+                            Background="{DynamicResource NeutralColor}" Foreground="Black" 
+                            Padding="10,5" BorderThickness="0" FontWeight="Bold"/>
+                </Grid>
+            </Border>
+
+            <views:ListenView x:Name="ListenViewControl" Grid.Row="2" />
+        </Grid>
+
+        <!-- FUSSZEILE -->
+        <Border Grid.Row="2" Background="{DynamicResource PanelColor}" BorderBrush="{DynamicResource NeutralColor}" BorderThickness="0,1,0,0">
+            <Grid Margin="20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Statusmeldung links -->
+                <TextBlock x:Name="StatusText" Grid.Column="0" Text="Bereit" VerticalAlignment="Center" FontSize="12"/>
+
+                <!-- Sync-Status rechts -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="SyncStatusText" Text="Sync: –" FontSize="12" VerticalAlignment="Center" Margin="0,0,5,0"/>
+
+                    <TextBlock x:Name="SyncIconOk" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Foreground="Green" Visibility="Collapsed"/>
+                    <TextBlock x:Name="SyncIconWarn" Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Foreground="Orange" Visibility="Collapsed"/>
+                    <TextBlock x:Name="SyncIconError" Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Foreground="Red" Visibility="Collapsed"/>
+                    <TextBlock x:Name="SyncIconCloud" Text="&#xE753;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Foreground="Gray" Visibility="Collapsed"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

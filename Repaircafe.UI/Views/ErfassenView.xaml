@@ -1,0 +1,326 @@
+﻿<UserControl x:Class="Repaircafe.UI.Views.ErfassenView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1200"
+             Background="Transparent"
+             Foreground="{DynamicResource TextColor}">
+
+    <UserControl.Resources>
+        <!-- Stil für die Aktions-Buttons (mit 3D-Effekt beim Klicken) -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource PanelColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextColor}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <!-- 3D-Effekt beim Klicken -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Margin" Value="1,1,-1,-1"/>
+                                <Setter TargetName="border" Property="Background" Value="#DDDDDD"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ================= KOPFZEILE ================= -->
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Besucher-ID Badge -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <Border Background="{DynamicResource PrimaryColor}" CornerRadius="4" Padding="10,4" Margin="0,0,10,0">
+                        <TextBlock Text="{Binding AktuellerAuftrag.BesucherabgabeId}" FontWeight="Bold" Foreground="White" FontSize="18"/>
+                    </Border>
+                    <TextBlock Text="Besucher-ID (automatisch vergeben)" VerticalAlignment="Center" Opacity="0.7"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Margin="0,0,20,0">
+                    <TextBlock Text="Annahme-Datum" Margin="0,0,0,2" FontWeight="SemiBold"/>
+                    <DatePicker SelectedDate="{Binding AktuellerAuftrag.AnnahmeDatum}" MinWidth="150"/>
+                </StackPanel>
+
+                <!-- Status ComboBox -->
+                <StackPanel Grid.Column="3">
+                    <TextBlock Text="Status" Margin="0,0,0,2" FontWeight="SemiBold"/>
+                    <ComboBox ItemsSource="{Binding ErlaubteStatus}" 
+                              SelectedItem="{Binding AktuellerAuftrag.Status}" 
+                              MinWidth="150"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ================= BESUCHER & ADRESSE ================= -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,15">
+                <Border Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,0,0,10"/>
+                <TextBlock Text="BESUCHER &amp; ADRESSE" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+
+                <Grid>
+                    <!-- Neue Spaltenaufteilung: Name(2*) Vorname(1*) PLZ/Rufnr(2*) Ort/Email(2*) -->
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Zeile 1: Nachname, Vorname, PLZ, Ort -->
+                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,10">
+                        <TextBlock Text="Nachname *" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TxtNachname" 
+                                 Text="{Binding AktuellerAuftrag.Nachname, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <Popup IsOpen="{Binding IstVorschlagPopupOffen, Mode=TwoWay}" 
+                               PlacementTarget="{Binding ElementName=TxtNachname}" 
+                               Placement="Bottom" 
+                               StaysOpen="False" 
+                               AllowsTransparency="True"
+                               PopupAnimation="Slide">
+                            <Border Background="{DynamicResource PanelColor}" 
+                                    BorderBrush="{DynamicResource PrimaryColor}" 
+                                    BorderThickness="1" 
+                                    CornerRadius="4" 
+                                    MinWidth="200" 
+                                    MaxHeight="200"
+                                    Margin="0,2,0,0">
+                                <ListBox ItemsSource="{Binding Vorschlaege}" 
+                                         Background="Transparent" 
+                                         BorderThickness="0"
+                                         MouseDoubleClick="VorschlagDoppelklick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="4">
+                                                <TextBlock Text="{Binding Nachname}" FontWeight="Bold" />
+                                                <TextBlock Text=", " />
+                                                <TextBlock Text="{Binding Vorname}" />
+                                                <TextBlock Text=" (" Margin="4,0,0,0"/>
+                                                <TextBlock Text="{Binding Plz}" />
+                                                <TextBlock Text=" " />
+                                                <TextBlock Text="{Binding Ort}" />
+                                                <TextBlock Text=")" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,10,10">
+                        <TextBlock Text="Vorname *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Vorname, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,10,10">
+                        <TextBlock Text="PLZ *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Plz}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="3" Margin="0,0,0,10">
+                        <TextBlock Text="Ort *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Ort}"/>
+                    </StackPanel>
+
+                    <!-- Zeile 2: Straße, Hausnr., Rufnummer, E-Mail -->
+                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Straße *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Strasse}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,10,0">
+                        <TextBlock Text="Hausnr. *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Hausnummer}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,10,0">
+                        <TextBlock Text="Rufnummer *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Rufnummer}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="3">
+                        <TextBlock Text="E-Mail Adresse" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Email}"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- ================= REPARATUROBJEKT & AUFTRAG ================= -->
+            <StackPanel Grid.Row="2" Margin="0,0,0,10">
+                <Border Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,0,0,10"/>
+                <TextBlock Text="REPARATUROBJEKT &amp; AUFTRAG" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,10">
+                        <TextBlock Text="ReparaturObjekt *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.ReparaturObjekt, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+                        <TextBlock Text="Zubehör" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.Zubehoer}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                        <TextBlock Text="Mängelbeschreibung *" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding AktuellerAuftrag.MaengelBeschreibung, UpdateSourceTrigger=PropertyChanged}" 
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,10,10">
+                        <TextBlock Text="Besucher informiert am" Margin="0,0,0,4"/>
+                        <DatePicker SelectedDate="{Binding AktuellerAuftrag.Termin}" HorizontalAlignment="Left" MinWidth="150"/>
+                    </StackPanel>
+
+                    <!-- Währungssymbol dynamisch im Label -->
+                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">
+                        <TextBlock Margin="0,0,0,4">
+                            <Run Text="Limit ("/><Run Text="{Binding WaehrungsSymbol, Mode=OneWay}"/><Run Text=")"/>
+                        </TextBlock>
+                        <TextBox Text="{Binding AktuellerAuftrag.Limit}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Bearbeiter" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding AktiveListe}" 
+                                  SelectedItem="{Binding AusgewaehlterAktiver}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding AnzeigeName}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <!-- Währungssymbol dynamisch im Label -->
+                    <StackPanel Grid.Row="3" Grid.Column="1">
+                        <TextBlock Margin="0,0,0,4">
+                            <Run Text="Verbrauchsmaterialien ("/><Run Text="{Binding WaehrungsSymbol, Mode=OneWay}"/><Run Text=") *"/>
+                        </TextBlock>
+                        <TextBox Text="{Binding AktuellerAuftrag.Verbrauchsmaterialien}"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- ================= HAFTUNG & BUTTONS ================= -->
+            <Grid Grid.Row="3" Margin="0,5,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Haftungs-Checkbox mit Stern -->
+                <Border Grid.Row="0" Background="{DynamicResource PanelColor}" 
+                        BorderBrush="{DynamicResource PrimaryColor}" 
+                        BorderThickness="2" CornerRadius="6" Padding="12,6" Margin="0,0,0,15"
+                        HorizontalAlignment="Left">
+                    <CheckBox Content="Haftungsbegrenzung unterschrieben *" 
+                              IsChecked="{Binding AktuellerAuftrag.HaftungUnterschrieben}" 
+                              FontSize="16" FontWeight="Bold"
+                              Foreground="{DynamicResource TextColor}"/>
+                </Border>
+
+                <Border Grid.Row="1" Height="1" Background="{DynamicResource InputBorderColor}" Margin="0,0,0,15"/>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                    <Button Content="{Binding SpeichernButtonText}" Command="{Binding SpeichernCommand}" 
+                            Width="130" Margin="0,0,10,0" Style="{StaticResource ActionButtonStyle}"
+                            Background="{DynamicResource PrimaryColor}" Foreground="White" BorderBrush="{DynamicResource PrimaryColor}"/>
+
+                    <Grid Margin="0,0,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" Content="Drucken" Command="{Binding AlleDruckenCommand}" 
+                                Width="100" Style="{StaticResource ActionButtonStyle}"
+                                Background="{DynamicResource SecondaryColor}" Foreground="White" BorderBrush="{DynamicResource SecondaryColor}"/>
+
+                        <Button Grid.Column="1" Width="30" Background="{DynamicResource SecondaryColor}" Foreground="#DDDDDD" BorderThickness="0">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="0,4,4,0">
+                                                    <TextBlock Text="▼" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="10"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="border" Property="Margin" Value="1,1,-1,-1"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Haftungsbegrenzung drucken" Command="{Binding HaftungDruckenCommand}"/>
+                                    <MenuItem Header="Reparaturauftrag drucken" Command="{Binding ReparaturauftragDruckenCommand}"/>
+                                    <Separator/>
+                                    <MenuItem Header="Auftragsetikett drucken" Command="{Binding AuftragsetikettenDruckenCommand}"/>
+                                    <MenuItem Header="Geräteetikett drucken" Command="{Binding GeraeteetikettDruckenCommand}"/>
+                                    <MenuItem Header="Abholschein drucken" Command="{Binding AbholscheinDruckenCommand}"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </Grid>
+
+                    <Button Content="Zurücksetzen" Command="{Binding NeuerAuftragCommand}" 
+                            Width="130" Margin="0,0,10,0" Style="{StaticResource ActionButtonStyle}"
+                            Background="{DynamicResource NeutralColor}" Foreground="White" BorderBrush="{DynamicResource NeutralColor}"/>
+
+                    <Button Content="Stornieren" Command="{Binding StornierenCommand}" 
+                            Width="130" Style="{StaticResource ActionButtonStyle}"
+                            Background="{DynamicResource DangerColor}" Foreground="White" BorderBrush="{DynamicResource DangerColor}"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
