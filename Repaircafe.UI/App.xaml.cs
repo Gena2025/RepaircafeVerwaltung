@@ -42,6 +42,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Deutsche Kultur für die gesamte App (Dezimaltrennzeichen = Komma, Datum = TT.MM.JJJJ)
+        var culture = new System.Globalization.CultureInfo("de-DE");
+        System.Threading.Thread.CurrentThread.CurrentCulture = culture;
+        System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+
         PdfSharp.Fonts.GlobalFontSettings.UseWindowsFontsUnderWindows = true;
 
         SettingsService = new SettingsService();

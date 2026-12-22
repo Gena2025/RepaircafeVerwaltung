@@ -421,29 +421,29 @@ public partial class ErfassenViewModel : ObservableObject
             {
                 var haftungDoc = new HaftungDocument();
                 var pdfHaftung = haftungDoc.Generate(AktuellerAuftrag, _einstellungen);
-                await _printService.DruckePdfAsync(pdfHaftung, _einstellungen.StandardDrucker, "Haftung");
+                await _printService.DruckePdfAsync(pdfHaftung, _einstellungen.StandardDrucker, "Haftung", PapierGroesse.A4);
             }
 
             var repDoc = new ReparaturauftragDocument();
             var pdfReparatur = repDoc.Generate(AktuellerAuftrag, _einstellungen);
-            await _printService.DruckePdfAsync(pdfReparatur, _einstellungen.StandardDrucker, "Reparaturauftrag");
+            await _printService.DruckePdfAsync(pdfReparatur, _einstellungen.StandardDrucker, "Reparaturauftrag", PapierGroesse.A4);
 
             var etikettDoc = new EtikettenDocument();
             if (_einstellungen.EtikettenModus == "A4")
             {
                 var pdfA4 = etikettDoc.GenerateAuftragsetikett(AktuellerAuftrag, _einstellungen);
-                await _printService.DruckePdfAsync(pdfA4, _einstellungen.StandardDrucker, "Etiketten_A4");
+                await _printService.DruckePdfAsync(pdfA4, _einstellungen.StandardDrucker, "Etiketten_A4", PapierGroesse.A4);
             }
             else
             {
                 var pdfEtikett = etikettDoc.GenerateAuftragsetikett(AktuellerAuftrag, _einstellungen);
-                await _printService.DruckePdfAsync(pdfEtikett, _einstellungen.Etikettendrucker, "Auftragsetikett");
+                await _printService.DruckePdfAsync(pdfEtikett, _einstellungen.Etikettendrucker, "Auftragsetikett", PapierGroesse.Etikett70x50);
 
                 var pdfGeraet = etikettDoc.GenerateGeraeteetikett(AktuellerAuftrag, _einstellungen);
-                await _printService.DruckePdfAsync(pdfGeraet, _einstellungen.Etikettendrucker, "Geraeteetikett");
+                await _printService.DruckePdfAsync(pdfGeraet, _einstellungen.Etikettendrucker, "Geraeteetikett", PapierGroesse.Etikett70x50);
 
                 var pdfAbhol = etikettDoc.GenerateAbholschein(AktuellerAuftrag, _einstellungen);
-                await _printService.DruckePdfAsync(pdfAbhol, _einstellungen.StandardDrucker, "Abholschein");
+                await _printService.DruckePdfAsync(pdfAbhol, _einstellungen.Etikettendrucker, "Abholschein", PapierGroesse.Etikett70x50);
             }
 
             StatusText = "Alle Dokumente erfolgreich an Drucker gesendet.";
@@ -468,7 +468,7 @@ public partial class ErfassenViewModel : ObservableObject
 
             var doc = new ReparaturauftragDocument();
             var pdf = doc.Generate(AktuellerAuftrag, _einstellungen);
-            await _printService.DruckePdfAsync(pdf, _einstellungen.StandardDrucker, "Reparaturauftrag");
+            await _printService.DruckePdfAsync(pdf, _einstellungen.StandardDrucker, "Reparaturauftrag", PapierGroesse.A4);
 
             StatusText = "Reparaturauftrag an Drucker gesendet.";
             StatusGeaendert?.Invoke(StatusText);
@@ -492,7 +492,7 @@ public partial class ErfassenViewModel : ObservableObject
 
             var doc = new HaftungDocument();
             var pdf = doc.Generate(AktuellerAuftrag, _einstellungen);
-            await _printService.DruckePdfAsync(pdf, _einstellungen.StandardDrucker, "Haftung");
+            await _printService.DruckePdfAsync(pdf, _einstellungen.StandardDrucker, "Haftung", PapierGroesse.A4);
 
             StatusText = "Haftungs-PDF an Drucker gesendet.";
             StatusGeaendert?.Invoke(StatusText);
@@ -517,8 +517,14 @@ public partial class ErfassenViewModel : ObservableObject
             var doc = new EtikettenDocument();
             var pdf = doc.GenerateAuftragsetikett(AktuellerAuftrag, _einstellungen);
 
-            string drucker = _einstellungen.EtikettenModus == "A4" ? _einstellungen.StandardDrucker : _einstellungen.Etikettendrucker;
-            await _printService.DruckePdfAsync(pdf, drucker, "Auftragsetikett");
+            if (_einstellungen.EtikettenModus == "A4")
+            {
+                await _printService.DruckePdfAsync(pdf, _einstellungen.StandardDrucker, "Auftragsetikett", PapierGroesse.A4);
+            }
+            else
+            {
+                await _printService.DruckePdfAsync(pdf, _einstellungen.Etikettendrucker, "Auftragsetikett", PapierGroesse.Etikett70x50);
+            }
 
             StatusText = "Auftragsetikett an Drucker gesendet.";
             StatusGeaendert?.Invoke(StatusText);
@@ -543,8 +549,14 @@ public partial class ErfassenViewModel : ObservableObject
             var doc = new EtikettenDocument();
             var pdf = doc.GenerateGeraeteetikett(AktuellerAuftrag, _einstellungen);
 
-            string drucker = _einstellungen.EtikettenModus == "A4" ? _einstellungen.StandardDrucker : _einstellungen.Etikettendrucker;
-            await _printService.DruckePdfAsync(pdf, drucker, "Geraeteetikett");
+            if (_einstellungen.EtikettenModus == "A4")
+            {
+                await _printService.DruckePdfAsync(pdf, _einstellungen.StandardDrucker, "Geraeteetikett", PapierGroesse.A4);
+            }
+            else
+            {
+                await _printService.DruckePdfAsync(pdf, _einstellungen.Etikettendrucker, "Geraeteetikett", PapierGroesse.Etikett70x50);
+            }
 
             StatusText = "Geräteetikett an Drucker gesendet.";
             StatusGeaendert?.Invoke(StatusText);
@@ -569,8 +581,14 @@ public partial class ErfassenViewModel : ObservableObject
             var doc = new EtikettenDocument();
             var pdf = doc.GenerateAbholschein(AktuellerAuftrag, _einstellungen);
 
-            string drucker = _einstellungen.EtikettenModus == "A4" ? _einstellungen.StandardDrucker : _einstellungen.StandardDrucker;
-            await _printService.DruckePdfAsync(pdf, drucker, "Abholschein");
+            if (_einstellungen.EtikettenModus == "A4")
+            {
+                await _printService.DruckePdfAsync(pdf, _einstellungen.StandardDrucker, "Abholschein", PapierGroesse.A4);
+            }
+            else
+            {
+                await _printService.DruckePdfAsync(pdf, _einstellungen.Etikettendrucker, "Abholschein", PapierGroesse.Etikett70x50);
+            }
 
             StatusText = "Abholschein an Drucker gesendet.";
             StatusGeaendert?.Invoke(StatusText);

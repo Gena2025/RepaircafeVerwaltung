@@ -178,15 +178,15 @@ namespace Repaircafe.UI.Views
             TxtLogoPfad.Text = _einstellungen.LogoPfad ?? string.Empty;
             TxtIdPraefix.Text = _einstellungen.IdPraefix ?? "R";
             SelectComboByTag(CmbWaehrung, _einstellungen.Waehrung ?? "EUR");
-            TxtVerbrauchsmaterialien.Text = _einstellungen.VerbrauchsmaterialienDefault.ToString("0.00", CultureInfo.InvariantCulture);
-            TxtAlarmSchwelle.Text = _einstellungen.AlarmSchwelleWochen.ToString(CultureInfo.InvariantCulture);
+            TxtVerbrauchsmaterialien.Text = _einstellungen.VerbrauchsmaterialienDefault.ToString("0.00", CultureInfo.CurrentCulture);
+            TxtAlarmSchwelle.Text = _einstellungen.AlarmSchwelleWochen.ToString(CultureInfo.CurrentCulture);
             TxtHaftungsPdf.Text = _einstellungen.HaftungsPdfPfad ?? string.Empty;
             ChkHaftungBegrenzung.IsChecked = _einstellungen.HaftungsbegrenzungNotwendig;
             PruefeHaftungsPdf();
 
             SelectComboByText(CmbStandardDrucker, _einstellungen.StandardDrucker);
             SelectComboByText(CmbEtikettendrucker, _einstellungen.Etikettendrucker);
-            SelectComboByTag(CmbEtikettenModus, _einstellungen.EtikettenModus ?? "A8");
+            SelectComboByTag(CmbEtikettenModus, _einstellungen.Etikettendrucker ?? "A8");
             ChkSchneidelinien.IsChecked = _einstellungen.Schneidelinien;
 
             SelectComboByTag(CmbBackupZiel, _einstellungen.BackupZiel ?? "NAS");
@@ -480,7 +480,8 @@ namespace Repaircafe.UI.Views
                     App.Repository,
                     App.AktiverRepository,
                     _einstellungen.IdPraefix,
-                    _einstellungen.VerbrauchsmaterialienDefault);
+                    _einstellungen.VerbrauchsmaterialienDefault,
+                    App.DbPath);   // <-- dbPfad für das Fehlerprotokoll
 
                 int anzahl = await importService.ImportiereExcelAsync(dlg.FileName);
 
@@ -895,7 +896,7 @@ namespace Repaircafe.UI.Views
 
             _einstellungen.Waehrung = (CmbWaehrung.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "EUR";
 
-            if (decimal.TryParse(TxtVerbrauchsmaterialien.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal vbm))
+            if (decimal.TryParse(TxtVerbrauchsmaterialien.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal vbm))
                 _einstellungen.VerbrauchsmaterialienDefault = vbm;
 
             if (int.TryParse(TxtAlarmSchwelle.Text, out int alarm) && alarm > 0)

@@ -5,6 +5,7 @@
         Title="Repaircafé Verwaltung" Height="850" Width="1200"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
+        Icon="pack://application:,,,/Resources/Icons/repair.ico"
         Background="{DynamicResource BackgroundColor}">
 
     <Window.InputBindings>
@@ -18,9 +19,9 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="75"/>
+            <RowDefinition Height="58"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="30"/>
+            <RowDefinition Height="26"/>
         </Grid.RowDefinitions>
 
         <!-- KOPFZEILE -->
@@ -32,36 +33,36 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="White" CornerRadius="6" Margin="8,4,0,4" VerticalAlignment="Center" Padding="6,4">
+                <Border Grid.Column="0" Background="White" CornerRadius="6" Margin="8,4,0,4" VerticalAlignment="Center" Padding="5,3">
                     <Grid>
-                        <TextBlock x:Name="LogoPlaceholder" Text="R" FontSize="28" FontWeight="Bold" 
+                        <TextBlock x:Name="LogoPlaceholder" Text="R" FontSize="22" FontWeight="Bold" 
                                    Foreground="{DynamicResource PrimaryColor}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <Image x:Name="LogoImage" Stretch="Uniform" MaxHeight="55" HorizontalAlignment="Left"/>
+                        <Image x:Name="LogoImage" Stretch="Uniform" MaxHeight="40" HorizontalAlignment="Left"/>
                     </Grid>
                 </Border>
 
-                <TextBlock x:Name="StationsNameText" Grid.Column="1" FontSize="22" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" Margin="20,0,0,0"/>
+                <TextBlock x:Name="StationsNameText" Grid.Column="1" FontSize="20" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" Margin="16,0,0,0"/>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
-                    <Button Content="?" Width="45" Height="45" Margin="5,0" Background="#33FFFFFF" Foreground="White" BorderThickness="0" FontSize="20" Click="Hilfe_Click"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Button Content="?" Width="36" Height="36" Margin="4,0" Background="#33FFFFFF" Foreground="White" BorderThickness="0" FontSize="18" Click="Hilfe_Click"/>
 
                     <!-- Zahnrad aus der Segoe MDL2 Assets Schrift -->
-                    <Button Width="45" Height="45" Margin="5,0" Background="#33FFFFFF" Foreground="White" BorderThickness="0" Click="Einstellungen_Click">
-                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="22" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Button Width="36" Height="36" Margin="4,0" Background="#33FFFFFF" Foreground="White" BorderThickness="0" Click="Einstellungen_Click">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Button>
 
                     <!-- Benutzer-Kreis (Google-Style) -->
-                    <Border x:Name="BenutzerKreis" Width="40" Height="40" CornerRadius="20" Margin="15,0,0,0"
+                    <Border x:Name="BenutzerKreis" Width="32" Height="32" CornerRadius="16" Margin="12,0,0,0"
                             VerticalAlignment="Center" Background="#4CAF50">
-                        <TextBlock x:Name="BenutzerInitial" Text="?" FontSize="18" FontWeight="Bold"
+                        <TextBlock x:Name="BenutzerInitial" Text="?" FontSize="15" FontWeight="Bold"
                                    Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- INHALT (Maske + Filter + Liste) -->
-        <Grid Grid.Row="1" Margin="20">
+        <!-- INHALT (Maske + Filter + Liste) – KEIN äußerer ScrollViewer mehr -->
+        <Grid Grid.Row="1" Margin="12,8,12,8">
             <Grid.RowDefinitions>
                 <RowDefinition x:Name="RowErfassen" Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -71,7 +72,7 @@
             <views:ErfassenView x:Name="ErfassenViewControl" Grid.Row="0" />
 
             <!-- FILTERLEISTE -->
-            <Border x:Name="FilterBar" Grid.Row="1" Background="{DynamicResource PanelColor}" CornerRadius="8" BorderBrush="{DynamicResource NeutralColor}" BorderThickness="1" Padding="10" Margin="0,10,0,10">
+            <Border x:Name="FilterBar" Grid.Row="1" Background="{DynamicResource PanelColor}" CornerRadius="8" BorderBrush="{DynamicResource NeutralColor}" BorderThickness="1" Padding="8" Margin="0,8,0,8">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -81,7 +82,7 @@
 
                     <!-- 1. Filter-Buttons -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
-                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Abgegeben" Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Abgegeben" Padding="8,4" Margin="0,0,4,0" BorderThickness="0">
                             <Button.Background>
                                 <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
                                     <Binding Path="AktiverFilter"/>
@@ -93,7 +94,7 @@
                             </TextBlock>
                         </Button>
 
-                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Ersatzteil" Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Ersatzteil" Padding="8,4" Margin="0,0,4,0" BorderThickness="0">
                             <Button.Background>
                                 <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
                                     <Binding Path="AktiverFilter"/>
@@ -105,7 +106,7 @@
                             </TextBlock>
                         </Button>
 
-                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="In Arbeit" Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="In Arbeit" Padding="8,4" Margin="0,0,4,0" BorderThickness="0">
                             <Button.Background>
                                 <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
                                     <Binding Path="AktiverFilter"/>
@@ -117,7 +118,7 @@
                             </TextBlock>
                         </Button>
 
-                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Nicht rep." Padding="10,5" Margin="0,0,5,0" BorderThickness="0">
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Nicht rep." Padding="8,4" Margin="0,0,4,0" BorderThickness="0">
                             <Button.Background>
                                 <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
                                     <Binding Path="AktiverFilter"/>
@@ -129,7 +130,20 @@
                             </TextBlock>
                         </Button>
 
-                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Alle" Padding="10,5" BorderThickness="0">
+                        <!-- NEU: Überfällig-Filter -->
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Überfällig" Padding="8,4" Margin="0,0,4,0" BorderThickness="0">
+                            <Button.Background>
+                                <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
+                                    <Binding Path="AktiverFilter"/>
+                                    <Binding Source="Überfällig"/>
+                                </MultiBinding>
+                            </Button.Background>
+                            <TextBlock Foreground="{DynamicResource TextColor}">
+                                <Run Text="Überfällig ("/><Run Text="{Binding AnzahlUeberfaellig, Mode=OneWay}"/><Run Text=")"/>
+                            </TextBlock>
+                        </Button>
+
+                        <Button Command="{Binding FilterSetzenCommand}" CommandParameter="Alle" Padding="8,4" BorderThickness="0">
                             <Button.Background>
                                 <MultiBinding Converter="{StaticResource ActiveFilterConverter}">
                                     <Binding Path="AktiverFilter"/>
@@ -143,18 +157,18 @@
                     </StackPanel>
 
                     <!-- 2. Suchfeld -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="20,0,0,0">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="16,0,0,0">
                         <TextBlock Text="Suche:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                        <TextBox Width="250" VerticalContentAlignment="Center" 
+                        <TextBox Width="230" VerticalContentAlignment="Center" 
                                  Text="{Binding Suchtext, UpdateSourceTrigger=PropertyChanged}" 
-                                 Padding="5,0"/>
+                                 Padding="5,0" Height="26"/>
                     </StackPanel>
 
                     <!-- 3. Vergrößern-Button -->
                     <Button Grid.Column="2" x:Name="BtnToggleAnsicht" Content="⛶ Liste vergrößern" 
                             Click="ToggleAnsicht_Click" 
                             Background="{DynamicResource NeutralColor}" Foreground="Black" 
-                            Padding="10,5" BorderThickness="0" FontWeight="Bold"/>
+                            Padding="8,4" BorderThickness="0" FontWeight="Bold"/>
                 </Grid>
             </Border>
 
@@ -163,7 +177,7 @@
 
         <!-- FUSSZEILE -->
         <Border Grid.Row="2" Background="{DynamicResource PanelColor}" BorderBrush="{DynamicResource NeutralColor}" BorderThickness="0,1,0,0">
-            <Grid Margin="20,0">
+            <Grid Margin="16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>

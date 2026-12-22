@@ -127,11 +127,11 @@
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Header="Besucher informiert" Binding="{Binding Termin, StringFormat={}{0:dd.MM.yyyy}}" Width="180"
+                <DataGridTextColumn x:Name="ColBesucherInformiert" Header="Besucher informiert" Binding="{Binding Termin, StringFormat={}{0:dd.MM.yyyy}}"
                                     ElementStyle="{StaticResource StornoTextStyle}"/>
-                <DataGridTextColumn Header="Status gesetzt" Binding="{Binding StatusGesetztAm, StringFormat={}{0:dd.MM.yyyy}}" Width="180"
+                <DataGridTextColumn x:Name="ColStatusGesetzt" Header="Status gesetzt" Binding="{Binding StatusGesetztAm, StringFormat={}{0:dd.MM.yyyy}}"
                                     ElementStyle="{StaticResource StornoTextStyle}"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="180"
+                <DataGridTextColumn x:Name="ColStatus" Header="Status" Binding="{Binding Status}"
                                     ElementStyle="{StaticResource StornoTextStyle}"/>
             </DataGrid.Columns>
 

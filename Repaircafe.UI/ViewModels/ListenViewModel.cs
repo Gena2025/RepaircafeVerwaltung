@@ -28,6 +28,7 @@ public partial class ListenViewModel : ObservableObject
     [ObservableProperty] private int _anzahlErsatzteil;
     [ObservableProperty] private int _anzahlInArbeit;
     [ObservableProperty] private int _anzahlNichtRep;
+    [ObservableProperty] private int _anzahlUeberfaellig;
     [ObservableProperty] private int _anzahlAlle;
 
     public bool IstAdmin { get; }
@@ -90,6 +91,7 @@ public partial class ListenViewModel : ObservableObject
         AnzahlErsatzteil = _alleAuftraege.Count(a => a.Status?.Trim().ToLower() == "ersatzteil bestellt");
         AnzahlInArbeit = _alleAuftraege.Count(a => a.Status?.Trim().ToLower() == "in arbeit");
         AnzahlNichtRep = _alleAuftraege.Count(a => a.Status?.Trim().ToLower() == "nicht reparierbar");
+        AnzahlUeberfaellig = _alleAuftraege.Count(a => a.IstUeberfaellig);
         AnzahlAlle = _alleAuftraege.Count;
 
         FiltereAnzeigen();
@@ -110,15 +112,22 @@ public partial class ListenViewModel : ObservableObject
 
         if (AktiverFilter != "Alle")
         {
-            string suchStatus = AktiverFilter switch
+            if (AktiverFilter == "Überfällig")
             {
-                "Abgegeben" => "abgegeben",
-                "Ersatzteil" => "Ersatzteil bestellt",
-                "In Arbeit" => "in arbeit",
-                "Nicht rep." => "nicht reparierbar",
-                _ => AktiverFilter
-            };
-            gefiltert = gefiltert.Where(a => string.Equals(a.Status?.Trim(), suchStatus, StringComparison.OrdinalIgnoreCase));
+                gefiltert = gefiltert.Where(a => a.IstUeberfaellig);
+            }
+            else
+            {
+                string suchStatus = AktiverFilter switch
+                {
+                    "Abgegeben" => "abgegeben",
+                    "Ersatzteil" => "Ersatzteil bestellt",
+                    "In Arbeit" => "in arbeit",
+                    "Nicht rep." => "nicht reparierbar",
+                    _ => AktiverFilter
+                };
+                gefiltert = gefiltert.Where(a => string.Equals(a.Status?.Trim(), suchStatus, StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(Suchtext))

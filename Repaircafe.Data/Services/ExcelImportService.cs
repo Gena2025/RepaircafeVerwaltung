@@ -17,16 +17,18 @@ public class ExcelImportService
     private readonly IAktiverRepository _aktiverRepository;
     private readonly string _idPraefix;
     private readonly decimal _verbrauchsmaterialienDefault;
+    private readonly string _dbPfad;
 
     public List<string> FehlerProtokoll { get; } = new();
 
     public ExcelImportService(IAuftragRepository auftragRepository, IAktiverRepository aktiverRepository,
-        string idPraefix = "R", decimal verbrauchsmaterialienDefault = 7.50m)
+        string idPraefix = "R", decimal verbrauchsmaterialienDefault = 7.50m, string? dbPfad = null)
     {
         _auftragRepository = auftragRepository;
         _aktiverRepository = aktiverRepository;
         _idPraefix = string.IsNullOrWhiteSpace(idPraefix) ? "R" : idPraefix.Trim();
         _verbrauchsmaterialienDefault = verbrauchsmaterialienDefault;
+        _dbPfad = dbPfad ?? string.Empty;
     }
 
     public async Task<int> ImportiereExcelAsync(string dateiPfad)
@@ -66,28 +68,49 @@ public class ExcelImportService
             return spaltenIndex.TryGetValue(name, out int idx) ? idx : -1;
         }
 
-        var rows = usedRange.RowsUsed().Skip(1); // Kopfzeile überspringen
+        // Robuster: sucht nach einer Spalte, deren Header den Suchbegriff enthält
+        int GetColContains(string suchbegriff)
+        {
+            foreach (var kv in spaltenIndex)
+            {
+                if (kv.Key.Contains(suchbegriff, StringComparison.OrdinalIgnoreCase))
+                    return kv.Value;
+            }
+            return -1;
+        }
+
+        var rows = usedRange.Rows().Skip(1); // Kopfzeile überspringen – ALLE Zeilen, auch leere
 
         foreach (var row in rows)
         {
             int zeilenNummer = row.RowNumber();
             try
             {
+                // Komplett leere Zeile überspringen (aber nicht wegen leerer Besucher-ID)
+                if (row.Cells().All(c => c.IsEmpty())) continue;
+
                 string excelId = GetString(row, GetCol("Besucher-ID"));
-                if (string.IsNullOrWhiteSpace(excelId)) continue;
+                if (string.IsNullOrWhiteSpace(excelId))
+                {
+                    FehlerProtokoll.Add($"Zeile {zeilenNummer}: Besucher-ID fehlt – übersprungen.");
+                    continue;
+                }
 
                 excelId = FormatiereBesucherId(excelId);
                 laufendeNummer++;
 
                 string nachname = GetString(row, GetCol("Name"));
                 string vorname = GetString(row, GetCol("Vorname"));
-                string plz = NormalisierePlz(GetString(row, GetCol("PLZ")));
+                string plz = GetPlz(row, GetCol("PLZ"));
                 string ort = GetString(row, GetCol("Ort"));
                 string strasseUndNr = GetString(row, GetCol("Straße und Nummer"));
                 string telefon = GetString(row, GetCol("Telefon"));
                 string email = GetString(row, GetCol("Mail"));
                 DateTime? annahmeDatum = GetDateTime(row, GetCol("Annahme"));
-                DateTime? termin = GetDateTime(row, GetCol("Besucher Informiert"));
+                // Termin: exakter Header "Besucher Informiert" oder robust "Besucher"
+                int terminCol = GetCol("Besucher Informiert");
+                if (terminCol < 1) terminCol = GetColContains("Besucher");
+                DateTime? termin = GetDateTime(row, terminCol);
                 DateTime? abholDatum = GetDateTime(row, GetCol("Rückgabe"));
                 string geraet = GetString(row, GetCol("Gerät"));
                 string zubehoer = GetString(row, GetCol("Zubehör"));
@@ -96,15 +119,14 @@ public class ExcelImportService
                 string stand = GetString(row, GetCol("Stand der Reparatur")).ToLower();
                 string erfolg = GetString(row, GetCol("Erfolg")).ToLower();
 
-                // Status-Logik: "in Arbeit" hat Vorrang vor "Erfolg"
+                // Status-Logik
                 string status = "abgegeben";
                 if (stand.Contains("in arbeit")) status = "in Arbeit";
                 else if (stand.Contains("ersatzteil")) status = "Ersatzteil bestellt";
                 else if (stand.Contains("abgeholt")) status = "abgeholt";
                 else if (erfolg.Contains("kein erfolg") || erfolg.Contains("defekt") || erfolg.Contains("schrott")) status = "nicht reparierbar";
-                else if (erfolg.Contains("repariert")) status = "fertig";
+                else if (erfolg.Contains("repariert") || erfolg.Contains("ja")) status = "fertig";
 
-                // Wenn AbholDatum gesetzt ist, aber Status nicht "abgeholt" → Status = "abgeholt"
                 if (abholDatum.HasValue && status != "abgeholt" && status != "nicht reparierbar")
                     status = "abgeholt";
 
@@ -125,6 +147,7 @@ public class ExcelImportService
                     BesucherabgabeId = excelId,
                     AbfrageCode = $"{_idPraefix}-IMPORT-{laufendeNummer:D4}",
                     AnnahmeDatum = annahmeDatum ?? DateTime.Today,
+                    Termin = termin,
                     Nachname = nachname,
                     Vorname = vorname,
                     Plz = plz,
@@ -159,15 +182,119 @@ public class ExcelImportService
             }
         }
 
+        // Fehlerprotokoll in die Log-Datei schreiben (auch bei Erfolg, falls Fehler)
+        SchreibeFehlerprotokoll(importierteZeilen);
+
         return importierteZeilen;
     }
 
-    // ---------- Hilfsmethoden (akzeptieren jetzt IXLRangeRow) ----------
+    /// <summary>
+    /// Schreibt das Fehlerprotokoll in eine Log-Datei im Ordner der Datenbank.
+    /// Dateiname: import_fehler.log
+    /// </summary>
+    private void SchreibeFehlerprotokoll(int importierteZeilen)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(_dbPfad)) return;
+            string? ordner = Path.GetDirectoryName(_dbPfad);
+            if (string.IsNullOrEmpty(ordner)) return;
+            if (!Directory.Exists(ordner)) Directory.CreateDirectory(ordner);
+
+            string logPfad = Path.Combine(ordner, "import_fehler.log");
+
+            var zeilen = new List<string>
+            {
+                $"=== Excel-Import {DateTime.Now:yyyy-MM-dd HH:mm:ss} ===",
+                $"Importierte Zeilen: {importierteZeilen}",
+                $"Fehlerhafte Zeilen: {FehlerProtokoll.Count}",
+                ""
+            };
+
+            if (FehlerProtokoll.Count == 0)
+            {
+                zeilen.Add("Keine Fehler.");
+            }
+            else
+            {
+                zeilen.AddRange(FehlerProtokoll);
+            }
+
+            File.WriteAllLines(logPfad, zeilen, System.Text.Encoding.UTF8);
+        }
+        catch
+        {
+            // Log-Fehler dürfen den Import nicht abbrechen
+        }
+    }
+
+    // ---------- Hilfsmethoden ----------
 
     private static string GetString(IXLRangeRow row, int col)
     {
         if (col < 1) return string.Empty;
         return row.Cell(col).GetString().Trim();
+    }
+
+    /// <summary>
+    /// Liest die PLZ als 5-stelligen Text. Excel interpretiert Zahlen im PLZ-Bereich
+    /// oft als Datum – dann liefert GetString() "01.09.2007 00:00:00".
+    /// Hier wird der Rohwert genommen (Seriennummer bei Datum, Text bei Text) und
+    /// auf 5 Stellen mit führenden Nullen aufgefüllt.
+    /// </summary>
+    private static string GetPlz(IXLRangeRow row, int col)
+    {
+        if (col < 1) return string.Empty;
+        var cell = row.Cell(col);
+        if (cell.IsEmpty()) return string.Empty;
+
+        string roh = string.Empty;
+
+        try
+        {
+            // Rohwert als object holen – wirft nicht
+            object? value = cell.Value;
+
+            if (value is DateTime dt)
+            {
+                // Excel hat die PLZ als Datum interpretiert → Seriennummer zurückrechnen
+                roh = dt.ToOADate().ToString("0");
+            }
+            else if (value is double d)
+            {
+                roh = ((long)Math.Round(d)).ToString();
+            }
+            else if (value is int i)
+            {
+                roh = i.ToString();
+            }
+            else if (value is long l)
+            {
+                roh = l.ToString();
+            }
+            else if (value is decimal dec)
+            {
+                roh = ((long)Math.Round(dec)).ToString();
+            }
+            else if (value != null)
+            {
+                roh = value.ToString() ?? string.Empty;
+            }
+        }
+        catch
+        {
+            // Fallback: leer
+            roh = string.Empty;
+        }
+
+        // Nur Ziffern behalten (D-39167 → 39167)
+        roh = Regex.Replace(roh, @"\D", "");
+
+        // Auf 5 Stellen mit führenden Nullen auffüllen (6844 → 06844)
+        if (roh.Length > 0 && roh.Length < 5)
+            roh = roh.PadLeft(5, '0');
+
+        return roh;
     }
 
     private static DateTime? GetDateTime(IXLRangeRow row, int col)
@@ -211,12 +338,6 @@ public class ExcelImportService
             return d;
 
         return null;
-    }
-
-    private static string NormalisierePlz(string plz)
-    {
-        if (string.IsNullOrWhiteSpace(plz)) return string.Empty;
-        return Regex.Replace(plz, @"^[A-Za-z]{1,2}[-\s]*", "").Trim();
     }
 
     private string FormatiereBesucherId(string excelId)

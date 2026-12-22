@@ -8,6 +8,10 @@ namespace Repaircafe.Print.Documents;
 
 public class EtikettenDocument
 {
+    // Etikettenbreite für Einzel-Etiketten (A7 und A8) – etwas breiter als 74 mm,
+    // damit Webseite + E-Mail auf dem Abholschein nebeneinander passen.
+    private const float EinzelEtikettBreiteMm = 80f;
+
     public byte[] GenerateAuftragsetikett(Auftrag auftrag, Einstellungen einstellungen)
     {
         if (einstellungen.EtikettenModus == "A4")
@@ -39,9 +43,9 @@ public class EtikettenDocument
             container.Page(page =>
             {
                 if (einstellungen.EtikettenModus == "A7")
-                    page.Size(74, 105, Unit.Millimetre);
+                    page.Size(EinzelEtikettBreiteMm, 105, Unit.Millimetre);
                 else
-                    page.Size(74, 52, Unit.Millimetre);
+                    page.Size(EinzelEtikettBreiteMm, 52, Unit.Millimetre);
 
                 page.Margin(2, Unit.Millimetre);
                 page.DefaultTextStyle(x => x.FontFamily("Segoe UI").FontSize(7));
@@ -69,7 +73,7 @@ public class EtikettenDocument
                 page.Margin(10, Unit.Millimetre);
                 page.DefaultTextStyle(x => x.FontFamily("Segoe UI").FontSize(7));
 
-                // Hier ist die Anpassung: AlignTop (oberer Rand) und AlignCenter (horizontal zentriert)
+                // AlignTop (oberer Rand) und AlignCenter (horizontal zentriert)
                 page.Content().AlignTop().AlignCenter().Row(row =>
                 {
                     // 1. Etikett (Auftragsetikett)
@@ -118,14 +122,9 @@ public class EtikettenDocument
 
     private void ZeichneEtikettInhalt(ColumnDescriptor column, string titel, Auftrag auftrag, Einstellungen einstellungen, string? hinweis, bool zeigeKontakt)
     {
-        if (!string.IsNullOrEmpty(einstellungen.LogoPfad) && File.Exists(einstellungen.LogoPfad))
-        {
-            column.Item().Height(8, Unit.Millimetre).Image(einstellungen.LogoPfad).FitHeight();
-        }
-        else
-        {
-            column.Item().AlignCenter().Text(einstellungen.Stationsname).FontSize(9).Bold();
-        }
+        // Logo wird bewusst weggelassen – stattdessen immer der Stationsname,
+        // damit auf dem Abholschein genug Platz für alle Infos bleibt.
+        column.Item().AlignCenter().Text(einstellungen.Stationsname).FontSize(9).Bold();
 
         column.Item().AlignCenter().Text(titel).FontSize(8).Bold();
 
@@ -172,15 +171,12 @@ public class EtikettenDocument
             }
         });
 
-        if (!string.IsNullOrEmpty(hinweis))
-        {
-            column.Item().PaddingVertical(0.5f, Unit.Millimetre).LineHorizontal(0.2f).LineColor(Colors.Grey.Medium);
-            column.Item().AlignCenter().Text(hinweis).FontSize(6.5f).Italic();
-        }
-
         if (zeigeKontakt)
         {
+            // Kontaktblock (nur Abholschein): Rufnummer + Öffnungszeiten in einer Zeile,
+            // darunter Webseite + E-Mail nebeneinander.
             column.Item().PaddingVertical(0.5f, Unit.Millimetre).LineHorizontal(0.2f).LineColor(Colors.Grey.Medium);
+
             column.Item().Text(text =>
             {
                 text.Span("Rufnummer: ").FontSize(6).Bold();
@@ -190,13 +186,27 @@ public class EtikettenDocument
                 text.Span(einstellungen.Oeffnungszeiten).FontSize(6);
             });
 
-            column.Item().PaddingVertical(0.3f, Unit.Millimetre).LineHorizontal(0.2f).LineColor(Colors.Black);
-
-            column.Item().Row(row =>
+            column.Item().PaddingVertical(0.3f, Unit.Millimetre).Row(row =>
             {
                 row.RelativeItem().Text(einstellungen.Webseite).FontSize(6);
                 row.RelativeItem().AlignRight().Text(einstellungen.Email).FontSize(6);
             });
+
+            // Hinweis "Bitte bei Abholung mitbringen." ganz unten
+            if (!string.IsNullOrEmpty(hinweis))
+            {
+                column.Item().PaddingVertical(0.5f, Unit.Millimetre).LineHorizontal(0.2f).LineColor(Colors.Black);
+                column.Item().AlignCenter().Text(hinweis).FontSize(6.5f).Italic();
+            }
+        }
+        else
+        {
+            // Bei Auftrags-/Geräte-Etikett: Hinweis wie bisher (vor dem Kontakt, der hier nicht existiert)
+            if (!string.IsNullOrEmpty(hinweis))
+            {
+                column.Item().PaddingVertical(0.5f, Unit.Millimetre).LineHorizontal(0.2f).LineColor(Colors.Grey.Medium);
+                column.Item().AlignCenter().Text(hinweis).FontSize(6.5f).Italic();
+            }
         }
     }
 }

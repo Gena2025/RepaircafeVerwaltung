@@ -9,9 +9,12 @@ namespace Repaircafe.Data.Services;
 public class IdGenerator : IIdGenerator
 {
     private readonly Random _random = new();
-    private readonly int _aktuellesJahr = DateTime.Now.Year;
-    private int _aktuelleNummer = 0;
     private readonly string _connectionString;
+
+    // Zwischenspeicher: für welches Jahr und welchen Präfix die aktuelle Nummer gilt
+    private int _aktuellesJahr = 0;
+    private string _aktuellerPraefix = string.Empty;
+    private int _aktuelleNummer = 0;
 
     private const string CodeChars = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
@@ -23,15 +26,16 @@ public class IdGenerator : IIdGenerator
     public void ResetUndNeuLaden()
     {
         _aktuelleNummer = 0;
-        InitialisiereAktuelleNummer();
+        _aktuellesJahr = 0;
+        _aktuellerPraefix = string.Empty;
     }
 
-    private void InitialisiereAktuelleNummer()
+    private void InitialisiereAktuelleNummer(string praefix)
     {
         try
         {
             using var connection = new SqliteConnection(_connectionString);
-            string prefix = $"R{_aktuellesJahr}-";
+            string prefix = $"{praefix}{_aktuellesJahr}-";
 
             var sql = @"
                 SELECT BesucherabgabeId 
@@ -59,7 +63,22 @@ public class IdGenerator : IIdGenerator
 
     public string GenerateBesucherabgabeId(string praefix)
     {
-        InitialisiereAktuelleNummer(); // Wird nur ausgeführt, wenn _aktuelleNummer == 0
+        // Aktuelles Jahr dynamisch holen (nicht beim Start einfrieren)
+        int jahr = DateTime.Now.Year;
+
+        // Neu initialisieren, wenn Jahr oder Präfix gewechselt hat
+        if (_aktuellesJahr != jahr || !string.Equals(_aktuellerPraefix, praefix, StringComparison.Ordinal))
+        {
+            _aktuellesJahr = jahr;
+            _aktuellerPraefix = praefix;
+            _aktuelleNummer = 0;
+            InitialisiereAktuelleNummer(praefix);
+        }
+        else if (_aktuelleNummer == 0)
+        {
+            InitialisiereAktuelleNummer(praefix);
+        }
+
         _aktuelleNummer++;
         return $"{praefix}{_aktuellesJahr}-{_aktuelleNummer:D4}";
     }
